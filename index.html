@@ -181,14 +181,18 @@ footer {
   <label>Produkt auswählen</label>
 
   <select id="produkt" onchange="preisSetzen()">
-    <option value="0">Brennholz frisch – SRM</option>
-    <option value="1">Brennholz luftgetrocknet – SRM</option>
-    <option value="2">Bigpack frisch – 1,4 SRM</option>
-    <option value="3">Bigpack luftgetrocknet – 1,4 SRM</option>
-    <option value="4">Bigpack leer</option>
-    <option value="5">Anzünder</option>
-    <option value="6">Individuelles Produkt</option>
-  </select>
+  <option value="0">Brennholz frisch – SRM</option>
+  <option value="1">Brennholz luftgetrocknet – SRM</option>
+  <option value="7">Bigpack frisch – 1,2 SRM</option>
+  <option value="8">Bigpack luftgetrocknet – 1,2 SRM</option>
+  <option value="2">Bigpack frisch – 1,4 SRM</option>
+  <option value="3">Bigpack luftgetrocknet – 1,4 SRM</option>
+  <option value="9">Bigpack frisch – 1,6 SRM</option>
+  <option value="10">Bigpack luftgetrocknet – 1,6 SRM</option>
+  <option value="4">Bigpack leer / behalten</option>
+  <option value="5">Anzünder</option>
+  <option value="6">Individuelles Produkt</option>
+</select>
 
   <div id="sonderfeld" hidden>
     <label>Produktbezeichnung</label>
@@ -300,9 +304,13 @@ const produkte = [
   {name:"Brennholz luftgetrocknet (SRM)", preis:110},
   {name:"Bigpack frisch (1,4 SRM)", preis:125},
   {name:"Bigpack luftgetrocknet (1,4 SRM)", preis:142.31},
-  {name:"Bigpack leer", preis:18.50},
+  {name:"Bigpack leer / behalten", preis:18.50},
   {name:"Anzünder", preis:0},
-  {name:"Individuelles Produkt", preis:0}
+  {name:"Individuelles Produkt", preis:0},
+  {name:"Bigpack frisch (1,2 SRM)", preis:109.14},
+  {name:"Bigpack luftgetrocknet (1,2 SRM)", preis:121.98},
+  {name:"Bigpack frisch (1,6 SRM)", preis:145.52},
+  {name:"Bigpack luftgetrocknet (1,6 SRM)", preis:162.64}
 ];
 
 let positionen = [];
