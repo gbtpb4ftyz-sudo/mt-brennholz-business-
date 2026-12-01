@@ -316,20 +316,18 @@ footer {
 
 <script>
 
-const produkte = [
-  {name:"Brennholz frisch (SRM)", preis:90.95},
-  {name:"Brennholz luftgetrocknet (SRM)", preis:101.65},
-  {name:"Bigpack frisch (1,4 SRM)", preis:127.33},
-  {name:"Bigpack luftgetrocknet (1,4 SRM)", preis:142.31},
-  {name:"Bigpack leer / behalten", preis:18.50},
-  {name:"Anzünder", preis:0},
-  {name:"Individuelles Produkt", preis:0},
-  {name:"Bigpack frisch (1,2 SRM)", preis:109.14},
-  {name:"Bigpack luftgetrocknet (1,2 SRM)", preis:121.98},
-  {name:"Bigpack frisch (1,6 SRM)", preis:145.52},
-  {name:"Bigpack luftgetrocknet (1,6 SRM)", preis:162.64},
-  {name:"Pappel sortenrein frisch (SRM)", preis:69.00}
-];
+const preise = {
+  laubholz: { frisch: 90.95, trocken: 101.65 },
+  pappel: { frisch: 69.00 }
+};
+
+const bigpackPreise = {
+  '1.2': { frisch: 109.14, trocken: 121.98, pappel: 82.80 },
+  '1.4': { frisch: 125.00, trocken: 142.31, pappel: 96.60 },
+  '1.6': { frisch: 145.52, trocken: 162.64, pappel: 110.40 }
+};
+
+const bigpackAufpreis = 18.50;
 
 let positionen = [];
 let archiv = [];
