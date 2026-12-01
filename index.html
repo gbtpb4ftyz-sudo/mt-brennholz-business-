@@ -178,22 +178,38 @@ footer {
 <div class="card">
   <h2>🪵 Produkte</h2>
 
-  <label>Produkt auswählen</label>
-
-  <select id="produkt" onchange="preisSetzen()">
-  <option value="0">Brennholz frisch – SRM</option>
-  <option value="1">Brennholz luftgetrocknet – SRM</option>
- <option value="11">Pappel sortenrein frisch – SRM</option>   
-  <option value="7">Bigpack frisch – 1,2 SRM</option>
-  <option value="8">Bigpack luftgetrocknet – 1,2 SRM</option>
-  <option value="2">Bigpack frisch – 1,4 SRM</option>
-  <option value="3">Bigpack luftgetrocknet – 1,4 SRM</option>
-  <option value="9">Bigpack frisch – 1,6 SRM</option>
-  <option value="10">Bigpack luftgetrocknet – 1,6 SRM</option>
-  <option value="4">Bigpack leer / behalten</option>
-  <option value="5">Anzünder</option>
-  <option value="6">Individuelles Produkt</option>
+  <label>Holzart / Produkt</label>
+<select id="holzart" onchange="preisSetzen()">
+  <option value="laubholz">Laubholz-Mix</option>
+  <option value="pappel">Pappel sortenrein</option>
+  <option value="bigpackLeer">Bigpack leer</option>
+  <option value="anzuender">Anzünder</option>
+  <option value="individuell">Individuelles Produkt</option>
 </select>
+
+<div id="holzoptionen">
+  <label>Beschaffenheit</label>
+  <select id="beschaffenheit" onchange="preisSetzen()">
+    <option value="frisch">Frisch</option>
+    <option value="trocken">Luftgetrocknet</option>
+  </select>
+
+  <label>Gebinde</label>
+  <select id="gebinde" onchange="preisSetzen()">
+    <option value="lose">Lose Ware</option>
+    <option value="bigpack">Bigpack entleeren</option>
+    <option value="behalten">Bigpack behalten</option>
+  </select>
+
+  <div id="groessenfeld" hidden>
+    <label>Bigpack-Größe</label>
+    <select id="groesse" onchange="preisSetzen()">
+      <option value="1.2">1,2 SRM</option>
+      <option value="1.4" selected>1,4 SRM</option>
+      <option value="1.6">1,6 SRM</option>
+    </select>
+  </div>
+</div>
 
   <div id="sonderfeld" hidden>
     <label>Produktbezeichnung</label>
