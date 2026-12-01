@@ -355,27 +355,100 @@ function euro(n) {
   });
 }
 
+function produktDaten() {
+  const art = el("holzart").value;
+  const zustand = el("beschaffenheit").value;
+  const gebinde = el("gebinde").value;
+  const groesse = el("groesse").value;
+
+  if (art === "bigpackLeer") {
+    return {name: "Bigpack leer", preis: 18.50};
+  }
+
+  if (art === "anzuender") {
+    return {name: "Anzünder", preis: 0};
+  }
+
+  if (art === "individuell") {
+    return {name: el("sondername").value.trim(), preis: 0};
+  }
+
+  const holzname = art === "pappel"
+    ? "Pappel sortenrein"
+    : "Laubholz-Mix";
+
+  const trocken = art === "pappel" ? "frisch" : zustand;
+
+  const beschreibung = trocken === "frisch"
+    ? "frisch"
+    : "luftgetrocknet";
+
+  if (gebinde === "lose") {
+    return {
+      name: holzname + " " + beschreibung + " (SRM)",
+      preis: preise[art][trocken]
+    };
+  }
+
+  const behalten = gebinde === "behalten";
+
+  const grundpreis = bigpackPreise[groesse][
+    art === "pappel" ? "pappel" : trocken
+  ];
+
+  return {
+    name: holzname + " " + beschreibung +
+      " – Bigpack " + groesse.replace(".", ",") + " SRM" +
+      (behalten ? " (inkl. Bigpack)" : " (entleeren)"),
+    preis: runden(grundpreis + (behalten ? bigpackAufpreis : 0))
+  };
+}
+
 function preisSetzen() {
-  const index = Number(el("produkt").value);
-  el("preis").value = produkte[index].preis;
-  el("sonderfeld").hidden = index !== 6;
+  const art = el("holzart").value;
+  const holz = art === "laubholz" || art === "pappel";
+  const big = holz && el("gebinde").value !== "lose";
+
+  el("holzoptionen").hidden = !holz;
+  el("groessenfeld").hidden = !big;
+  el("sonderfeld").hidden = art !== "individuell";
+
+  el("beschaffenheit")
+    .querySelector('option[value="trocken"]')
+    .disabled = art === "pappel";
+
+  if (art === "pappel") {
+    el("beschaffenheit").value = "frisch";
+  }
+
+  el("menge").min = big || art === "bigpackLeer" ? "1" : "0.1";
+  el("menge").step = big || art === "bigpackLeer" ? "1" : "0.1";
+
+  el("preis").value = produktDaten().preis.toFixed(2);
 }
 
 function hinzufuegen() {
-  const index = Number(el("produkt").value);
+  const produkt = produktDaten();
   const menge = zahl("menge");
   const preis = zahl("preis");
 
-  const name = index === 6
-    ? el("sondername").value.trim()
-    : produkte[index].name;
-
-  if (!name || menge <= 0 || preis <= 0) {
+  if (!produkt.name || menge <= 0 || preis <= 0) {
     alert("Bitte Produkt, Menge und Preis eingeben.");
     return;
   }
 
-  positionen.push({name, menge, preis});
+  if (el("menge").step === "1" && !Number.isInteger(menge)) {
+    alert("Bitte eine ganze Anzahl Bigpacks eingeben.");
+    return;
+  }
+
+  positionen.push({
+    name: produkt.name,
+    menge,
+    preis
+  });
+
+  el("angebot").value = "";
   anzeigen();
 }
 
