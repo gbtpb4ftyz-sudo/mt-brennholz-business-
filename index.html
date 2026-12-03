@@ -667,6 +667,8 @@ function speichern() {
     id: Date.now(),
       angebotsnummer: angebotsnummerErmitteln(),
  
+    status: "Offen",
+
     datum: new Date().toLocaleString("de-DE"),
     kunde: el("kunde").value || "Ohne Kundenname",
     gesamt: berechnen().gesamt,
