@@ -712,8 +712,9 @@ function angebotErstellen() {
     text += "Rabatt: -" + euro(sum.rabatt) + "\n";
   }
 
-  text += "\nGesamtpreis: " + euro(sum.gesamt) + "\n";
-  text += "Alle Preise inklusive Mehrwertsteuer.\n";
+  text += "\nNettobetrag: " + euro(sum.netto) + "\n";
+text += "7 % MwSt.: " + euro(sum.ust) + "\n";
+text += "Gesamtpreis brutto: " + euro(sum.gesamt) + "\n";
 
   if (el("bemerkung").value.trim()) {
     text += "\n" + el("bemerkung").value + "\n";
