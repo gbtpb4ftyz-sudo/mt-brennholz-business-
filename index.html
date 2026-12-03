@@ -651,7 +651,10 @@ function berechnen() {
   el("rabattanzeige").textContent = euro(rabatt);
   el("gesamt").textContent = euro(gesamt);
 
-  return {ware, liefer, rabatt, gesamt};
+const netto = runden(gesamt / 1.07);
+const ust = runden(gesamt - netto);
+
+return {ware, liefer, rabatt, gesamt, netto, ust};
 }
 let aktuelleAngebotsnummer = "";
 
