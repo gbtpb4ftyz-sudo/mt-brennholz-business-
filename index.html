@@ -1055,7 +1055,14 @@ function navigationEinrichten() {
   appSeiten.dashboard.innerHTML = `
     <div class="card">
       <h2>📊 Übersicht</h2>
-      <p>Willkommen bei MT Brennholz Business.</p>
+     
+<div id="dashboardZahlen" style="
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:15px 0 20px;
+"></div>
+
       <button onclick="seiteWechseln('angebot')">
         Angebot erstellen
       </button>
