@@ -1385,6 +1385,104 @@ function statistikAnzeigen() {
   statistikDetails(bezahlt);
 }
 
+
+function statistikDetails(daten) {
+  const monate = [
+    "Januar", "Februar", "März",
+    "April", "Mai", "Juni",
+    "Juli", "August", "September",
+    "Oktober", "November", "Dezember"
+  ];
+
+  const umsaetze = Array(12).fill(0);
+  const holz = {};
+
+  daten.forEach(a => {
+    const datum = String(a.datum)
+      .match(/^\d{1,2}\.(\d{1,2})\.\d{4}/);
+
+    if (datum) {
+      const monat = Number(datum[1]) - 1;
+
+      if (monat >= 0 && monat < 12) {
+        umsaetze[monat] += Number(a.gesamt || 0);
+      }
+    }
+
+    (a.positionen || []).forEach(p => {
+      const name = String(p.name || "");
+      let menge = Number(p.menge || 0);
+
+      const bigpack = name.match(
+        /Bigpack\s+(\d+(?:[,.]\d+)?)\s*SRM/i
+      );
+
+      if (bigpack) {
+        menge *= Number(bigpack[1].replace(",", "."));
+      } else if (!name.includes("(SRM)")) {
+        return;
+      }
+
+      let art = "Sonstiges Holz";
+
+      if (/laubholz/i.test(name)) art = "Laubholz Mix";
+      else if (/pappel/i.test(name)) art = "Pappel";
+      else if (/buche/i.test(name)) art = "Buche";
+      else if (/eiche/i.test(name)) art = "Eiche";
+
+      holz[art] = (holz[art] || 0) + menge;
+    });
+  });
+
+  const maximum = Math.max(...umsaetze, 1);
+
+  el("statistikMonate").innerHTML =
+    monate.map((monat,i) => `
+      <div style="margin-bottom:14px;">
+        <div style="
+          display:flex;
+          justify-content:space-between;
+          font-size:13px;
+        ">
+          <span>${monat}</span>
+          <strong>${euro(umsaetze[i])}</strong>
+        </div>
+
+        <div style="
+          background:#e8eee9;
+          height:9px;
+          border-radius:8px;
+          margin-top:5px;
+          overflow:hidden;
+        ">
+          <div style="
+            background:#39805a;
+            height:100%;
+            width:${umsaetze[i]/maximum*100}%;
+            border-radius:8px;
+          "></div>
+        </div>
+      </div>
+    `).join("");
+
+  const gesamt = Object.values(holz)
+    .reduce((s,m) => s+m, 0);
+
+  const format = n => n.toLocaleString("de-DE", {
+    maximumFractionDigits:2
+  });
+
+  el("statistikHolz").innerHTML = `
+    <h2>${format(gesamt)} SRM</h2>
+    <p>Gesamte bezahlte Holzmenge</p>
+  ` + Object.entries(holz).map(([art,menge]) => `
+    <div class="item">
+      <strong>${art}</strong>
+      <p>${format(menge)} SRM</p>
+    </div>
+  `).join("");
+}
+
 function dashboardAktualisieren() {
   const box = document.getElementById("dashboardZahlen");
   if (!box) return;
