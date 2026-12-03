@@ -1162,7 +1162,36 @@ function navigationEinrichten() {
     </div>
   `;
 
- appSeiten.dashboard.innerHTML = `
+ 
+  appSeiten.statistik.innerHTML = `
+    <div class="card">
+      <h2>📈 Jahresstatistik</h2>
+
+      <label>Geschäftsjahr</label>
+      <select id="statistikJahr"
+        onchange="statistikAnzeigen()">
+      </select>
+
+      <div id="statistikZahlen" style="
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:10px;
+        margin-top:15px;
+      "></div>
+    </div>
+
+    <div class="card">
+      <h2>📊 Monatsumsätze</h2>
+      <div id="statistikMonate"></div>
+    </div>
+
+    <div class="card">
+      <h2>🪵 Verkaufte Holzmengen</h2>
+      <div id="statistikHolz"></div>
+    </div>
+  `;
+
+appSeiten.dashboard.innerHTML = `
     <div class="card">
       <h2>📊 Übersicht</h2>
      
