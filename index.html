@@ -1176,6 +1176,104 @@ function navigationEinrichten() {
 }
 
 
+
+function lagerLesen() {
+  return JSON.parse(
+    localStorage.getItem("mtLager") || "[]"
+  );
+}
+
+function lagerBuchen(richtung) {
+  const holz = el("lagerHolz").value;
+  const zustand = el("lagerZustand").value;
+  const gebinde = el("lagerGebinde").value;
+  const menge = Number(el("lagerMenge").value);
+
+  if (!Number.isFinite(menge) || menge <= 0) {
+    alert("Bitte eine gültige Menge eingeben.");
+    return;
+  }
+
+  const lager = lagerLesen();
+
+  let bestand = lager.find(a =>
+    a.holz === holz &&
+    a.zustand === zustand &&
+    a.gebinde === gebinde
+  );
+
+  if (!bestand) {
+    bestand = {holz, zustand, gebinde, menge: 0};
+    lager.push(bestand);
+  }
+
+  const neu = Math.round(
+    (bestand.menge + menge * richtung) * 100
+  ) / 100;
+
+  if (neu < 0) {
+    alert("Nicht genügend Lagerbestand vorhanden.");
+    return;
+  }
+
+  bestand.menge = neu;
+
+  try {
+    localStorage.setItem(
+      "mtLager",
+      JSON.stringify(lager.filter(a => a.menge > 0))
+    );
+  } catch(e) {
+    alert("Lagerbestand konnte nicht gespeichert werden.");
+    return;
+  }
+
+  el("lagerMenge").value = "";
+  lagerAnzeigen();
+}
+
+function lagerAnzeigen() {
+  const lager = lagerLesen();
+
+  const gesamt = lager.reduce(
+    (summe, a) => summe + a.menge, 0
+  );
+
+  const format = n => n.toLocaleString("de-DE", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  el("lagerGesamt").textContent =
+    format(gesamt) + " SRM";
+
+  const liste = el("lagerListe");
+  liste.replaceChildren();
+
+  if (!lager.length) {
+    liste.textContent = "Noch kein Lagerbestand erfasst.";
+    return;
+  }
+
+  lager.forEach(a => {
+    const div = document.createElement("div");
+    div.className = "item";
+
+    const titel = document.createElement("strong");
+    titel.textContent = a.holz;
+
+    const info = document.createElement("p");
+    info.textContent = a.zustand + " · " + a.gebinde;
+
+    const menge = document.createElement("strong");
+    menge.style.color = "#183c2b";
+    menge.textContent = format(a.menge) + " SRM";
+
+    div.append(titel, info, menge);
+    liste.appendChild(div);
+  });
+}
+
 function dashboardAktualisieren() {
   const box = document.getElementById("dashboardZahlen");
   if (!box) return;
