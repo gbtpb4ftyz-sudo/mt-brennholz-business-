@@ -957,7 +957,10 @@ function backupExportieren() {
     version: 1,
     datum: new Date().toISOString(),
     angebote: archiv,
-    nummern: nummern
+    
+    nummern: nummern,
+    lager: lagerLesen()
+
   };
 
   const blob = new Blob(
