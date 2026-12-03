@@ -910,6 +910,26 @@ function archivAnzeigen() {
        status.onchange = () => {
       const vorher = a.status || "Offen";
       const nachher = status.value;
+             if (
+        (vorher === "Geliefert" &&
+          !["Geliefert", "Bezahlt"].includes(nachher)) ||
+        (vorher === "Bezahlt" && nachher !== "Bezahlt")
+      ) {
+        status.value = vorher;
+        statusFarbe();
+        alert("Dieser Auftrag ist bereits abgeschlossen.");
+        return;
+      }
+
+      if (
+        a.lagerGebucht === undefined &&
+        ["Angenommen", "Geliefert", "Bezahlt"].includes(vorher)
+      ) {
+        status.value = vorher;
+        statusFarbe();
+        alert("Altauftrag: Lagerbuchung bitte manuell prüfen.");
+        return;
+      } 
       const aktiv = ["Angenommen", "Geliefert", "Bezahlt"];
 
       const warGebucht = a.lagerGebucht === true;
