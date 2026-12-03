@@ -1314,6 +1314,77 @@ function lagerAnzeigen() {
   });
 }
 
+
+function statistikAnzeigen() {
+  const auswahl = el("statistikJahr");
+  const aktuell = new Date().getFullYear();
+
+  const jahrVon = a =>
+    Number(String(a.datum).match(/\d{4}/)?.[0]);
+
+  const jahre = [...new Set([
+    aktuell,
+    ...archiv.map(jahrVon).filter(Boolean)
+  ])].sort((a,b) => b-a);
+
+  const gewaehlt = Number(auswahl.value) || aktuell;
+
+  auswahl.innerHTML = jahre.map(jahr =>
+    `<option value="${jahr}">${jahr}</option>`
+  ).join("");
+
+  auswahl.value = jahre.includes(gewaehlt)
+    ? gewaehlt : aktuell;
+
+  const daten = archiv.filter(a =>
+    jahrVon(a) === Number(auswahl.value)
+  );
+
+  const bezahlt = daten.filter(a =>
+    a.status === "Bezahlt"
+  );
+
+  const umsatz = bezahlt.reduce(
+    (s,a) => s + Number(a.gesamt || 0), 0
+  );
+
+  const auftraege = daten.filter(a =>
+    ["Angenommen","Geliefert","Bezahlt"]
+      .includes(a.status)
+  );
+
+  const zahlen = [
+    ["Bezahlter Umsatz", euro(umsatz)],
+    ["Angebote insgesamt", daten.length],
+    ["Aufträge", auftraege.length],
+    ["Ø bezahlter Auftragswert",
+      euro(bezahlt.length ? umsatz / bezahlt.length : 0)]
+  ];
+
+  el("statistikZahlen").innerHTML =
+    zahlen.map(([titel,wert]) => `
+      <div style="
+        background:#e8eee9;
+        border-radius:12px;
+        padding:14px 10px;
+      ">
+        <div style="font-size:12px;">
+          ${titel}
+        </div>
+        <div style="
+          font-size:20px;
+          font-weight:bold;
+          color:#183c2b;
+          margin-top:8px;
+        ">
+          ${wert}
+        </div>
+      </div>
+    `).join("");
+
+  statistikDetails(bezahlt);
+}
+
 function dashboardAktualisieren() {
   const box = document.getElementById("dashboardZahlen");
   if (!box) return;
