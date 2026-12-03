@@ -849,7 +849,15 @@ function archivAnzeigen() {
     loeschen.textContent = "Löschen";
     loeschen.className = "delete";
 
-    loeschen.onclick = () => {
+      loeschen.onclick = () => {
+      if (a.lagerGebucht === true ||
+          ["Angenommen", "Geliefert", "Bezahlt"].includes(a.status)) {
+        alert(
+          "Aktive oder abgeschlossene Aufträge können nicht gelöscht werden."
+        );
+        return;
+      }
+
       if (!confirm("Angebot wirklich löschen?")) return;
 
       const neu = archiv.filter(x => x.id !== a.id);
