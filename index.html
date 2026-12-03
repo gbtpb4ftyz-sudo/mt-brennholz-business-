@@ -823,7 +823,37 @@ function archivAnzeigen() {
       }
     };
 
-    div.append(titel, info, laden, loeschen);
+    
+    const status = document.createElement("select");
+
+    ["Offen", "Versendet", "Angenommen",
+     "Abgelehnt", "Geliefert", "Bezahlt"]
+      .forEach(wert => {
+        const option = document.createElement("option");
+        option.value = wert;
+        option.textContent = wert;
+        status.appendChild(option);
+      });
+
+    status.value = a.status || "Offen";
+
+    status.onchange = () => {
+      const vorher = a.status;
+      a.status = status.value;
+
+      try {
+        localStorage.setItem(
+          "mtAngebote", JSON.stringify(archiv)
+        );
+      } catch(e) {
+        a.status = vorher;
+        status.value = vorher || "Offen";
+        alert("Status konnte nicht gespeichert werden.");
+      }
+    };
+
+    div.append(titel, info, status, laden, loeschen);
+
     box.append(div);
   });
 }
