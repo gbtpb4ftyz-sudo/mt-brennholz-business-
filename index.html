@@ -973,6 +973,33 @@ function navigationEinrichten() {
     appSeiten[name] = seite;
   });
 
+  appSeiten.angebot.querySelectorAll(".card")
+    .forEach((karte, index) => {
+      const titel = karte.querySelector("h2");
+      if (!titel) return;
+
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+
+      summary.textContent = titel.textContent;
+      summary.style.fontWeight = "bold";
+      summary.style.fontSize = "18px";
+      summary.style.padding = "8px 0";
+      summary.style.cursor = "pointer";
+      summary.style.color = "#183c2b";
+
+      titel.remove();
+      details.appendChild(summary);
+
+      while (karte.firstChild) {
+        details.appendChild(karte.firstChild);
+      }
+
+      karte.appendChild(details);
+      details.open = index === 0;
+    });
+
+
   appSeiten.dashboard.innerHTML = `
     <div class="card">
       <h2>📊 Übersicht</h2>
