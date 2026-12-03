@@ -837,6 +837,28 @@ function archivAnzeigen() {
 
     status.value = a.status || "Offen";
 
+    function statusFarbe() {
+      const farben = {
+        Offen: ["#f1f5f9", "#64748b"],
+        Versendet: ["#dbeafe", "#2563eb"],
+        Angenommen: ["#dcfce7", "#15803d"],
+        Abgelehnt: ["#fee2e2", "#b91c1c"],
+        Geliefert: ["#fef3c7", "#b45309"],
+        Bezahlt: ["#166534", "#ffffff"]
+      };
+
+      const farbe = farben[status.value] || farben.Offen;
+
+      status.style.backgroundColor = farbe[0];
+      status.style.color = farbe[1];
+      status.style.fontWeight = "bold";
+      status.style.border = "none";
+    }
+
+    statusFarbe();
+    status.addEventListener("change", statusFarbe);
+
+
     status.onchange = () => {
       const vorher = a.status;
       a.status = status.value;
