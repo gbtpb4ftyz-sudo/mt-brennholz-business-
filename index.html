@@ -1267,7 +1267,36 @@ appSeiten.dashboard.innerHTML = `
 }
 
 
+function lagerPosition(p) {
+  const holzarten = {
+    laubholz: "Laubholz Mix",
+    pappel: "Pappel"
+  };
 
+  const holz = holzarten[p.holzart];
+
+  if (!holz) return null;
+
+  const zustand =
+    p.holzart === "pappel" || p.zustand === "frisch"
+      ? "Frisch"
+      : "Luftgetrocknet";
+
+  const gebinde =
+    p.gebinde === "lose" ? "Lose" : "Bigpack";
+
+  const menge =
+    p.gebinde === "lose"
+      ? Number(p.menge)
+      : Number(p.menge) * Number(p.groesse);
+
+  return {
+    holz,
+    zustand,
+    gebinde,
+    menge: Math.round(menge * 100) / 100
+  };
+}
 function lagerLesen() {
   return JSON.parse(
     localStorage.getItem("mtLager") || "[]"
