@@ -194,6 +194,23 @@ footer {
 body {
   padding-bottom: calc(100px + env(safe-area-inset-bottom));
 }
+
+.bottom-nav {
+  overflow-x: auto;
+  justify-content: flex-start;
+  scrollbar-width: none;
+  gap: 4px;
+}
+
+.bottom-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.bottom-nav button {
+  flex: 1 0 72px;
+  min-width: 72px;
+  white-space: nowrap;
+}
 </style>
 </head>
 
