@@ -1076,6 +1076,54 @@ function navigationEinrichten() {
   seiteWechseln("dashboard");
 }
 
+
+function dashboardAktualisieren() {
+  const box = document.getElementById("dashboardZahlen");
+  if (!box) return;
+
+  const zaehlen = (...status) =>
+    archiv.filter(a =>
+      status.includes(a.status || "Offen")
+    ).length;
+
+  const summe = (...status) =>
+    archiv.filter(a =>
+      status.includes(a.status || "Offen")
+    ).reduce((s, a) => s + (Number(a.gesamt) || 0), 0);
+
+  const zahlen = [
+    ["💶 Bezahlter Umsatz", euro(summe("Bezahlt"))],
+    ["📈 Offener Auftragswert", euro(summe("Angenommen", "Geliefert"))],
+    ["📝 Offene Angebote", zaehlen("Offen", "Versendet")],
+    ["✅ Angenommene Aufträge", zaehlen("Angenommen")],
+    ["🚚 Geliefert, unbezahlt", zaehlen("Geliefert")],
+    ["📁 Angebote insgesamt", archiv.length]
+  ];
+
+  box.innerHTML = zahlen.map(([titel, wert]) => `
+    <div style="
+      background:#f0f5f1;
+      border:1px solid #d5e2d8;
+      border-radius:14px;
+      padding:14px 10px;
+      min-width:0;
+    ">
+      <div style="font-size:12px;color:#68776d;">
+        ${titel}
+      </div>
+      <div style="
+        font-size:20px;
+        font-weight:bold;
+        color:#183c2b;
+        margin-top:8px;
+        overflow-wrap:anywhere;
+      ">
+        ${wert}
+      </div>
+    </div>
+  `).join("");
+}
+
 function seiteWechseln(name) {
   Object.entries(appSeiten).forEach(([key, seite]) => {
     seite.hidden = key !== name;
