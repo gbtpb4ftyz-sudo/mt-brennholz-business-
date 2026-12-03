@@ -1514,6 +1514,72 @@ function statistikDetails(daten) {
   `).join("");
 }
 
+
+function kundenLesen() {
+  const kunden = new Map();
+
+  const manuell = JSON.parse(
+    localStorage.getItem("mtKunden") || "[]"
+  );
+
+  function uebernehmen(daten, angebot) {
+    const name = String(daten.kunde || "").trim();
+    const adresse = String(daten.adresse || "").trim();
+
+    if (!name || name === "Ohne Kundenname") return;
+
+    const key = (name + "|" + adresse).toLowerCase();
+
+    if (!kunden.has(key)) {
+      kunden.set(key, {
+        name,
+        adresse,
+        telefon: daten.telefon || "",
+        email: daten.email || "",
+        angebote: [],
+        umsatz: 0,
+        auftraege: 0
+      });
+    }
+
+    const kunde = kunden.get(key);
+
+    if (!kunde.telefon) {
+      kunde.telefon = daten.telefon || "";
+    }
+
+    if (!kunde.email) {
+      kunde.email = daten.email || "";
+    }
+
+    if (angebot) {
+      kunde.angebote.push(angebot);
+
+      if (["Angenommen", "Geliefert", "Bezahlt"]
+          .includes(angebot.status)) {
+        kunde.auftraege++;
+      }
+
+      if (angebot.status === "Bezahlt") {
+        kunde.umsatz += Number(angebot.gesamt || 0);
+      }
+    }
+  }
+
+  manuell.forEach(daten => uebernehmen(daten));
+
+  archiv.forEach(a => {
+    uebernehmen({
+      ...a.daten,
+      kunde: a.kunde
+    }, a);
+  });
+
+  return Array.from(kunden.values()).sort(
+    (a,b) => a.name.localeCompare(b.name, "de")
+  );
+}
+
 function dashboardAktualisieren() {
   const box = document.getElementById("dashboardZahlen");
   if (!box) return;
