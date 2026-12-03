@@ -1093,7 +1093,65 @@ function navigationEinrichten() {
     });
 
 
-  appSeiten.dashboard.innerHTML = `
+ 
+  appSeiten.lager.innerHTML = `
+    <div class="card">
+      <h2>🪵 Lagerbestand</h2>
+
+      <div style="
+        background:#e8eee9;
+        padding:18px;
+        border-radius:14px;
+        margin-bottom:15px;
+      ">
+        Gesamter Lagerbestand
+        <h2 id="lagerGesamt">0,00 SRM</h2>
+      </div>
+
+      <label>Holzart</label>
+      <select id="lagerHolz">
+        <option>Laubholz Mix</option>
+        <option>Buche</option>
+        <option>Pappel</option>
+        <option>Eiche</option>
+      </select>
+
+      <label>Trocknungszustand</label>
+      <select id="lagerZustand">
+        <option>Frisch</option>
+        <option>Luftgetrocknet</option>
+        <option>Kammergetrocknet</option>
+      </select>
+
+      <label>Gebinde</label>
+      <select id="lagerGebinde">
+        <option>Lose</option>
+        <option>Bigpack</option>
+        <option>Gitterbox</option>
+      </select>
+
+      <label>Menge in SRM</label>
+      <input id="lagerMenge" type="number"
+        min="0.01" step="0.01"
+        placeholder="Menge eingeben">
+
+      <button onclick="lagerBuchen(1)">
+        + Zugang buchen
+      </button>
+
+      <button class="secondary"
+        onclick="lagerBuchen(-1)">
+        − Abgang buchen
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>Aktueller Bestand</h2>
+      <div id="lagerListe"></div>
+    </div>
+  `;
+
+ appSeiten.dashboard.innerHTML = `
     <div class="card">
       <h2>📊 Übersicht</h2>
      
