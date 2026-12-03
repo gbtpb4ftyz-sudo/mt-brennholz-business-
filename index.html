@@ -728,7 +728,192 @@ preisSetzen();
 berechnen();
 archivAnzeigen();
 
-</script>
+async function angebotPDF() {
+  if (!angebotErstellen()) return;
+
+  if (!window.jspdf) {
+    alert("PDF-Bibliothek nicht verfügbar.");
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const sum = berechnen();
+
+  const geld = n => Number(n).toLocaleString("de-DE", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }) + " €";
+
+  doc.setFillColor(30, 65, 45);
+  doc.rect(0, 0, 210, 42, "F");
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(24);
+  doc.setFont("helvetica", "bold");
+  doc.text("MT BRENNHOLZ", 15, 19);
+
+  doc.setFontSize(10);
+  doc.setFont("helvetica", "normal");
+  doc.text("www.mt-brennholz.de", 15, 28);
+
+  try {
+    const logo = new Image();
+    logo.src = "./Icon.PNG";
+    await logo.decode();
+    doc.addImage(logo, "PNG", 170, 6, 28, 28);
+  } catch (e) {
+    console.log("Logo nicht verfügbar");
+  }
+
+  doc.setTextColor(30, 65, 45);
+  doc.setFontSize(23);
+  doc.setFont("helvetica", "bold");
+  doc.text("ANGEBOT", 15, 57);
+
+  doc.setTextColor(50, 50, 50);
+  doc.setFontSize(11);
+  doc.setFont("helvetica", "normal");
+
+  doc.text("Datum: " + new Date().toLocaleDateString("de-DE"), 195, 57, {
+    align: "right"
+  });
+
+  let y = 70;
+
+  function absatz(text) {
+    const zeilen = doc.splitTextToSize(text, 180);
+    for (const zeile of zeilen) {
+      if (y > 270) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.text(zeile, 15, y);
+      y += 6;
+    }
+  }
+
+  absatz("Kunde: " + (el("kunde").value || "Interessent"));
+
+  if (el("adresse").value) {
+    absatz("Adresse: " + el("adresse").value);
+  }
+
+  y += 5;
+
+  absatz("Vielen Dank für deine Anfrage.");
+  absatz("Gerne bieten wir dir folgende Produkte an:");
+
+  y += 5;
+
+  function tabellenkopf() {
+    doc.setFillColor(30, 65, 45);
+    doc.rect(15, y, 180, 10, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(10);
+    doc.text("Produkt", 18, y + 6.5);
+    doc.text("Menge", 120, y + 6.5, {align:"right"});
+    doc.text("Einzelpreis", 155, y + 6.5, {align:"right"});
+    doc.text("Gesamt", 192, y + 6.5, {align:"right"});
+    y += 10;
+  }
+
+  tabellenkopf();
+
+  positionen.forEach((p, i) => {
+    const zeilen = doc.splitTextToSize(p.name, 83);
+    const h = Math.max(12, zeilen.length * 5 + 6);
+
+    if (y + h > 270) {
+      doc.addPage();
+      y = 20;
+      tabellenkopf();
+    }
+
+    doc.setFillColor(i % 2 === 0 ? 240 : 250, i % 2 === 0 ? 244 : 250, i % 2 === 0 ? 240 : 250);
+    doc.rect(15, y, 180, h, "F");
+
+    doc.setTextColor(40, 40, 40);
+    doc.setFontSize(10);
+    doc.text(zeilen, 18, y + 6);
+    doc.text(String(p.menge), 120, y + 6, {align:"right"});
+    doc.text(geld(p.preis), 155, y + 6, {align:"right"});
+    doc.text(geld(p.menge * p.preis), 192, y + 6, {align:"right"});
+
+    y += h;
+  });
+
+  if (y + 65 > 270) {
+    doc.addPage();
+    y = 20;
+  }
+
+  y += 12;
+
+  function betrag(label, wert) {
+    doc.text(label, 110, y);
+    doc.text(geld(wert), 192, y, {align:"right"});
+    y += 8;
+  }
+
+  betrag("Warenwert", sum.ware);
+  betrag("Lieferkosten", sum.liefer);
+
+  if (sum.rabatt > 0) {
+    betrag("Rabatt", -sum.rabatt);
+  }
+
+  doc.setFillColor(30, 65, 45);
+  doc.rect(105, y - 4, 90, 15, "F");
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.text("Gesamtpreis", 110, y + 5);
+  doc.text(geld(sum.gesamt), 192, y + 5, {align:"right"});
+
+  y += 18;
+
+  doc.setTextColor(70, 70, 70);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+
+  absatz("Alle Preise inklusive Mehrwertsteuer.");
+
+  absatz(el("lieferart").value === "lieferung"
+    ? "Lieferung nach Vereinbarung."
+    : "Selbstabholung nach Vereinbarung.");
+
+  if (el("bemerkung").value.trim()) {
+    y += 4;
+    absatz(el("bemerkung").value);
+  }
+
+  y += 5;
+  absatz("Das Angebot ist freibleibend.");
+  absatz("Wir freuen uns auf deine Bestellung!");
+
+  y += 5;
+  absatz("Viele Grüße");
+  absatz("MT Brennholz");
+
+  const seiten = doc.getNumberOfPages();
+
+  for (let i = 1; i <= seiten; i++) {
+    doc.setPage(i);
+    doc.setFillColor(30, 65, 45);
+    doc.rect(0, 282, 210, 15, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(9);
+    doc.text("MT Brennholz | www.mt-brennholz.de", 15, 291);
+    doc.text(i + " / " + seiten, 195, 291, {align:"right"});
+  }
+
+  const kunde = (el("kunde").value || "Kunde")
+    .replace(/[^a-zA-Z0-9äöüÄÖÜß_-]/g, "_");
+
+  doc.save("MT-Brennholz-Angebot-" + kunde + ".pdf");
+}</script>
 
 </body>
 </html>
