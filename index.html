@@ -776,6 +776,99 @@ preisSetzen();
 berechnen();
 archivAnzeigen();
 
+function backupExportieren() {
+  const nummern = {};
+
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+
+    if (key.startsWith("mtAngebotsnummer-")) {
+      nummern[key] = localStorage.getItem(key);
+    }
+  }
+
+  const backup = {
+    app: "MT Brennholz Business",
+    version: 1,
+    datum: new Date().toISOString(),
+    angebote: archiv,
+    nummern: nummern
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(backup, null, 2)],
+    {type: "application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "MT-Brennholz-Backup-" +
+    new Date().toISOString().slice(0, 10) + ".json";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function backupImportieren(event) {
+  const datei = event.target.files[0];
+  if (!datei) return;
+
+  try {
+    const backup = JSON.parse(await datei.text());
+
+    if (
+      backup.app !== "MT Brennholz Business" ||
+      backup.version !== 1 ||
+      !Array.isArray(backup.angebote) ||
+      !backup.angebote.every(a =>
+        a && a.daten &&
+        Array.isArray(a.positionen) &&
+        typeof a.gesamt === "number" &&
+        typeof a.text === "string"
+      )
+    ) {
+      throw new Error("Ungültige Sicherung");
+    }
+
+    if (!confirm(
+      "Datensicherung wiederherstellen? " +
+      "Deine bisherigen gespeicherten Angebote werden ersetzt."
+    )) return;
+
+    localStorage.setItem(
+      "mtAngebote",
+      JSON.stringify(backup.angebote)
+    );
+
+    archiv = backup.angebote;
+
+    Object.entries(backup.nummern || {}).forEach(
+      ([key, wert]) => {
+        if (/^mtAngebotsnummer-\d{4}$/.test(key)) {
+          localStorage.setItem(key, String(Math.max(
+            Number(localStorage.getItem(key)) || 0,
+            Number(wert) || 0
+          )));
+        }
+      }
+    );
+
+    aktuelleAngebotsnummer = "";
+    archivAnzeigen();
+
+    alert("Datensicherung erfolgreich wiederhergestellt!");
+  } catch (e) {
+    alert("Datensicherung konnte nicht geladen werden.");
+  } finally {
+    event.target.value = "";
+  }
+}
+
 async function angebotPDF() {
   if (!angebotErstellen()) return;
 
