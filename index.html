@@ -1015,6 +1015,14 @@ async function backupImportieren(event) {
 
     archiv = backup.angebote;
 
+    if (Array.isArray(backup.lager)) {
+      localStorage.setItem(
+        "mtLager",
+        JSON.stringify(backup.lager)
+      );
+      lagerAnzeigen();
+    }
+
     Object.entries(backup.nummern || {}).forEach(
       ([key, wert]) => {
         if (/^mtAngebotsnummer-\d{4}$/.test(key)) {
