@@ -1580,6 +1580,53 @@ function kundenLesen() {
   );
 }
 
+
+function kundenAnzeigen() {
+  const kunden = kundenLesen();
+  const suche = el("kundenSuche").value
+    .trim().toLowerCase();
+
+  el("kundenAnzahl").textContent = kunden.length;
+
+  const liste = el("kundenListe");
+  liste.replaceChildren();
+
+  const gefiltert = kunden.filter(k =>
+    [k.name, k.adresse, k.telefon, k.email]
+      .join(" ").toLowerCase().includes(suche)
+  );
+
+  if (!gefiltert.length) {
+    liste.textContent = "Keine Kunden gefunden.";
+    return;
+  }
+
+  gefiltert.forEach(k => {
+    const div = document.createElement("div");
+    div.className = "item";
+
+    const name = document.createElement("strong");
+    name.textContent = "👤 " + k.name;
+
+    const adresse = document.createElement("p");
+    adresse.textContent = k.adresse;
+
+    const info = document.createElement("p");
+    info.textContent =
+      k.auftraege + " Aufträge · " +
+      euro(k.umsatz) + " Umsatz";
+
+    const details = document.createElement("button");
+    details.className = "secondary";
+    details.textContent = "Kundendetails öffnen";
+
+    details.onclick = () => kundeDetails(k);
+
+    div.append(name, adresse, info, details);
+    liste.appendChild(div);
+  });
+}
+
 function dashboardAktualisieren() {
   const box = document.getElementById("dashboardZahlen");
   if (!box) return;
