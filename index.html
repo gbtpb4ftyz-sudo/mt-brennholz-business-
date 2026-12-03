@@ -2309,7 +2309,8 @@ async function angebotPDF() {
   if (sum.rabatt > 0) {
     betrag("Rabatt", -sum.rabatt);
   }
-
+  betrag("Nettobetrag", sum.netto);
+  betrag("7 % MwSt.", sum.ust);
   doc.setFillColor(30, 65, 45);
   doc.rect(105, y - 4, 90, 15, "F");
 
