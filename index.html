@@ -1296,6 +1296,70 @@ function lagerPosition(p) {
     gebinde,
     menge: Math.round(menge * 100) / 100
   };
+}function lagerAutomatisch(angebot, richtung) {
+  const lager = lagerLesen();
+
+  for (const p of angebot.positionen) {
+    if (!p.holzart) {
+      alert("Älteres Angebot ohne Lagerzuordnung. Bitte manuell prüfen.");
+      return false;
+    }
+
+    const daten = lagerPosition(p);
+
+    if (!daten) continue;
+
+    if (!Number.isFinite(daten.menge) || daten.menge <= 0) {
+      alert("Ungültige Lagermenge.");
+      return false;
+    }
+
+    let bestand = lager.find(a =>
+      a.holz === daten.holz &&
+      a.zustand === daten.zustand &&
+      a.gebinde === daten.gebinde
+    );
+
+    if (!bestand) {
+      bestand = {
+        holz: daten.holz,
+        zustand: daten.zustand,
+        gebinde: daten.gebinde,
+        menge: 0
+      };
+
+      lager.push(bestand);
+    }
+
+    const neu = Math.round(
+      (bestand.menge + daten.menge * richtung) * 100
+    ) / 100;
+
+    if (neu < 0) {
+      alert(
+        "Nicht genügend Lagerbestand: " +
+        daten.holz + " " +
+        daten.zustand + " " +
+        daten.gebinde
+      );
+
+      return false;
+    }
+
+    bestand.menge = neu;
+  }
+
+  try {
+    localStorage.setItem(
+      "mtLager",
+      JSON.stringify(lager.filter(a => a.menge > 0))
+    );
+
+    return true;
+  } catch(e) {
+    alert("Automatische Lagerbuchung fehlgeschlagen.");
+    return false;
+  }
 }
 function lagerLesen() {
   return JSON.parse(
