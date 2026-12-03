@@ -800,7 +800,9 @@ function archivAnzeigen() {
       el("angebot").value = a.text;
       anzeigen();
 
-      window.scrollTo({top:0, behavior:"smooth"});
+    
+      seiteWechseln("angebot");
+
     };
 
     const loeschen = document.createElement("button");
