@@ -1627,6 +1627,83 @@ function kundenAnzeigen() {
   });
 }
 
+
+function kundeDetails(k) {
+  const liste = el("kundenListe");
+  liste.replaceChildren();
+
+  function text(tag, inhalt) {
+    const element = document.createElement(tag);
+    element.textContent = inhalt;
+    liste.appendChild(element);
+    return element;
+  }
+
+  const zurueck = text("button", "← Zur Kundenliste");
+  zurueck.className = "secondary";
+  zurueck.onclick = kundenAnzeigen;
+
+  text("h2", "👤 " + k.name);
+  text("p", "📍 " + (k.adresse || "Keine Adresse"));
+  text("p", "📞 " + (k.telefon || "Keine Telefonnummer"));
+  text("p", "✉️ " + (k.email || "Keine E-Mail"));
+
+  text("p", "Aufträge: " + k.auftraege);
+  text("h2", euro(k.umsatz) + " Umsatz");
+
+  const neu = text("button", "+ Neues Angebot für Kunden");
+
+  neu.onclick = () => {
+    if (!confirm("Neues Angebot für diesen Kunden beginnen?")) return;
+
+    aktuelleAngebotsnummer = "";
+    positionen = [];
+
+    ["kunde", "telefon", "email", "adresse",
+     "bemerkung", "angebot"].forEach(id => {
+      el(id).value = "";
+    });
+
+    el("rabatt").value = 0;
+    el("km").value = 0;
+    el("fahrten").value = 1;
+    el("lieferart").value = "abholung";
+    el("menge").value = 1;
+
+    el("kunde").value = k.name;
+    el("adresse").value = k.adresse;
+    el("telefon").value = k.telefon;
+    el("email").value = k.email;
+
+    anzeigen();
+    seiteWechseln("angebot");
+  };
+
+  text("h2", "📁 Angebotshistorie");
+
+  if (!k.angebote.length) {
+    text("p", "Noch keine Angebote vorhanden.");
+  }
+
+  k.angebote.forEach(a => {
+    const div = document.createElement("div");
+    div.className = "item";
+
+    const titel = document.createElement("strong");
+    titel.textContent = a.angebotsnummer || "Angebot";
+
+    const info = document.createElement("p");
+    info.textContent = a.datum + " · " +
+      (a.status || "Offen");
+
+    const betrag = document.createElement("strong");
+    betrag.textContent = euro(a.gesamt);
+
+    div.append(titel, info, betrag);
+    liste.appendChild(div);
+  });
+}
+
 function dashboardAktualisieren() {
   const box = document.getElementById("dashboardZahlen");
   if (!box) return;
