@@ -899,9 +899,27 @@ function archivAnzeigen() {
     status.addEventListener("change", statusFarbe);
 
 
-    status.onchange = () => {
-      const vorher = a.status;
-      a.status = status.value;
+       status.onchange = () => {
+      const vorher = a.status || "Offen";
+      const nachher = status.value;
+      const aktiv = ["Angenommen", "Geliefert", "Bezahlt"];
+
+      const warGebucht = a.lagerGebucht === true;
+      const sollBuchen = aktiv.includes(nachher);
+      const lagerAlt = localStorage.getItem("mtLager");
+
+      if (sollBuchen !== warGebucht) {
+        const richtung = sollBuchen ? -1 : 1;
+
+        if (!lagerAutomatisch(a, richtung)) {
+          status.value = vorher;
+          statusFarbe();
+          return;
+        }
+      }
+
+      a.status = nachher;
+      a.lagerGebucht = sollBuchen;
 
       try {
         localStorage.setItem(
@@ -909,9 +927,21 @@ function archivAnzeigen() {
         );
       } catch(e) {
         a.status = vorher;
-        status.value = vorher || "Offen";
+        a.lagerGebucht = warGebucht;
+
+        if (lagerAlt === null) {
+          localStorage.removeItem("mtLager");
+        } else {
+          localStorage.setItem("mtLager", lagerAlt);
+        }
+
+        status.value = vorher;
+        statusFarbe();
         alert("Status konnte nicht gespeichert werden.");
+        return;
       }
+
+      statusFarbe();
     };
 
     div.append(titel, info, status, laden, loeschen);
