@@ -1523,8 +1523,38 @@ function lagerAnzeigen() {
     maximumFractionDigits: 2
   });
 
+  const reserviert = archiv
+    .filter(a =>
+      a.status === "Angenommen" &&
+      a.lagerGebucht === true
+    )
+    .reduce((summe, a) => {
+      return summe + a.positionen.reduce((s, p) => {
+        const daten = lagerPosition(p);
+        return s + (daten ? daten.menge : 0);
+      }, 0);
+    }, 0);
+
+  const tatsaechlich = gesamt + reserviert;
+
   el("lagerGesamt").textContent =
+    format(tatsaechlich) + " SRM";
+
+  el("lagerVerfuegbar").textContent =
     format(gesamt) + " SRM";
+
+  el("lagerReserviert").textContent =
+    format(reserviert) + " SRM";
+
+  el("lagerBalkenFrei").style.width =
+    (tatsaechlich > 0
+      ? gesamt / tatsaechlich * 100
+      : 0) + "%";
+
+  el("lagerBalkenReserviert").style.width =
+    (tatsaechlich > 0
+      ? reserviert / tatsaechlich * 100
+      : 0) + "%";
 
   const liste = el("lagerListe");
   liste.replaceChildren();
