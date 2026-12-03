@@ -944,6 +944,69 @@ async function backupImportieren(event) {
   }
 }
 
+const appSeiten = {};
+
+function navigationEinrichten() {
+  const main = document.querySelector("main");
+  const karten = Array.from(main.children);
+
+  const bereiche = {
+    dashboard: [],
+    angebot: karten.slice(0, 5),
+    archiv: [karten[5]],
+    einstellungen: [karten[6]]
+  };
+
+  Object.entries(bereiche).forEach(([name, inhalte]) => {
+    const seite = document.createElement("section");
+
+    seite.className = "app-page";
+    seite.hidden = true;
+
+    inhalte.forEach(karte => {
+      if (karte) seite.appendChild(karte);
+    });
+
+    main.appendChild(seite);
+    appSeiten[name] = seite;
+  });
+
+  appSeiten.dashboard.innerHTML = `
+    <div class="card">
+      <h2>📊 Übersicht</h2>
+      <p>Willkommen bei MT Brennholz Business.</p>
+      <button onclick="seiteWechseln('angebot')">
+        Angebot erstellen
+      </button>
+      <button class="secondary"
+        onclick="seiteWechseln('archiv')">
+        Gespeicherte Angebote
+      </button>
+    </div>
+  `;
+
+  seiteWechseln("dashboard");
+}
+
+function seiteWechseln(name) {
+  Object.entries(appSeiten).forEach(([key, seite]) => {
+    seite.hidden = key !== name;
+  });
+
+  document.querySelectorAll(".bottom-nav button")
+    .forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.id === "nav-" + name
+      );
+    });
+
+  window.scrollTo(0, 0);
+}
+
+navigationEinrichten();
+
+
 async function angebotPDF() {
   if (!angebotErstellen()) return;
 
