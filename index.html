@@ -959,7 +959,12 @@ function backupExportieren() {
     angebote: archiv,
     
     nummern: nummern,
-    lager: lagerLesen()
+  
+    lager: lagerLesen(),
+    kunden: JSON.parse(
+      localStorage.getItem("mtKunden") || "[]"
+    )
+  
 
   };
 
