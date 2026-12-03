@@ -641,6 +641,8 @@ function speichern() {
 
   const eintrag = {
     id: Date.now(),
+      angebotsnummer: angebotsnummerErmitteln(),
+ 
     datum: new Date().toLocaleString("de-DE"),
     kunde: el("kunde").value || "Ohne Kundenname",
     gesamt: berechnen().gesamt,
