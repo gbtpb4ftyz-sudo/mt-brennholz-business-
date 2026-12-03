@@ -578,10 +578,14 @@ function hinzufuegen() {
     return;
   }
 
-  positionen.push({
+   positionen.push({
     name: produkt.name,
     menge,
-    preis
+    preis,
+    holzart: el("holzart").value,
+    zustand: el("beschaffenheit").value,
+    gebinde: el("gebinde").value,
+    groesse: Number(el("groesse").value)
   });
 
   el("angebot").value = "";
