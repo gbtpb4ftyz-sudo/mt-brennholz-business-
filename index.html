@@ -680,7 +680,8 @@ function archivAnzeigen() {
     titel.textContent = a.kunde;
 
     const info = document.createElement("p");
-    info.textContent = a.datum + " · " + euro(a.gesamt);
+        info.textContent = (a.angebotsnummer || "Ohne Angebotsnummer") + " · " + a.datum + " · " + euro(a.gesamt);
+
 
     const laden = document.createElement("button");
     laden.textContent = "Angebot öffnen";
