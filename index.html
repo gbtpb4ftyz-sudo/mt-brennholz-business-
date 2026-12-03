@@ -1028,6 +1028,15 @@ async function backupImportieren(event) {
       lagerAnzeigen();
     }
 
+    if (Array.isArray(backup.kunden)) {
+      localStorage.setItem(
+        "mtKunden",
+        JSON.stringify(backup.kunden)
+      );
+      kundenAnzeigen();
+    }
+
+
     Object.entries(backup.nummern || {}).forEach(
       ([key, wert]) => {
         if (/^mtAngebotsnummer-\d{4}$/.test(key)) {
