@@ -1704,6 +1704,83 @@ function kundeDetails(k) {
   });
 }
 
+
+function kundeNeu() {
+  const liste = el("kundenListe");
+
+  liste.innerHTML = `
+    <h2>Neuen Kunden anlegen</h2>
+
+    <label>Kundenname *</label>
+    <input id="neuKunde"
+      placeholder="Vor- und Nachname">
+
+    <label>Adresse</label>
+    <input id="neuAdresse"
+      placeholder="Straße, PLZ, Ort">
+
+    <label>Telefonnummer</label>
+    <input id="neuTelefon" type="tel"
+      placeholder="017...">
+
+    <label>E-Mail</label>
+    <input id="neuEmail" type="email"
+      placeholder="E-Mail-Adresse">
+
+    <button onclick="kundeSpeichern()">
+      Kunde speichern
+    </button>
+
+    <button class="secondary"
+      onclick="kundenAnzeigen()">
+      Abbrechen
+    </button>
+  `;
+}
+
+function kundeSpeichern() {
+  const kunde = {
+    kunde: el("neuKunde").value.trim(),
+    adresse: el("neuAdresse").value.trim(),
+    telefon: el("neuTelefon").value.trim(),
+    email: el("neuEmail").value.trim()
+  };
+
+  if (!kunde.kunde) {
+    alert("Bitte einen Kundennamen eingeben.");
+    return;
+  }
+
+  const vorhanden = kundenLesen().some(k =>
+    k.name.toLowerCase() === kunde.kunde.toLowerCase() &&
+    k.adresse.toLowerCase() === kunde.adresse.toLowerCase()
+  );
+
+  if (vorhanden) {
+    alert("Dieser Kunde ist bereits vorhanden.");
+    return;
+  }
+
+  const kunden = JSON.parse(
+    localStorage.getItem("mtKunden") || "[]"
+  );
+
+  kunden.push(kunde);
+
+  try {
+    localStorage.setItem(
+      "mtKunden", JSON.stringify(kunden)
+    );
+  } catch(e) {
+    alert("Kunde konnte nicht gespeichert werden.");
+    return;
+  }
+
+  el("kundenSuche").value = "";
+  kundenAnzeigen();
+  alert("Kunde erfolgreich gespeichert!");
+}
+
 function dashboardAktualisieren() {
   const box = document.getElementById("dashboardZahlen");
   if (!box) return;
