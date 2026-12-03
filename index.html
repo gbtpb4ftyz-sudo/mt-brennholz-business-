@@ -516,6 +516,25 @@ function berechnen() {
 
   return {ware, liefer, rabatt, gesamt};
 }
+let aktuelleAngebotsnummer = "";
+
+function angebotsnummerErmitteln() {
+  if (aktuelleAngebotsnummer) {
+    return aktuelleAngebotsnummer;
+  }
+
+  const jahr = new Date().getFullYear();
+  const key = "mtAngebotsnummer-" + jahr;
+  const nummer = Number(localStorage.getItem(key) || 0) + 1;
+
+  localStorage.setItem(key, String(nummer));
+
+  aktuelleAngebotsnummer =
+    "ANG-" + jahr + "-" + String(nummer).padStart(3, "0");
+
+  return aktuelleAngebotsnummer;
+}
+
 
 function angebotErstellen() {
   if (!positionen.length) {
