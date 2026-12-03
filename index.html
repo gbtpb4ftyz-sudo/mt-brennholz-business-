@@ -694,6 +694,7 @@ function archivAnzeigen() {
           el(id).value = a.daten[id];
         }
       });
+      aktuelleAngebotsnummer = a.angebotsnummer || "";
 
       positionen = JSON.parse(JSON.stringify(a.positionen));
       el("angebot").value = a.text;
