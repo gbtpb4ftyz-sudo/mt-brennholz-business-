@@ -1010,7 +1010,9 @@ async function backupImportieren(event) {
 
     if (!confirm(
       "Datensicherung wiederherstellen? " +
-      "Deine bisherigen gespeicherten Angebote werden ersetzt."
+     
+      "Vorhandene Angebote, Lagerbestände und Kundendaten können durch die Sicherung ersetzt werden."
+ 
     )) return;
 
     localStorage.setItem(
