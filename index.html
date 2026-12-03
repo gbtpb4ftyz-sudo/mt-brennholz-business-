@@ -310,6 +310,30 @@ footer {
   <div id="archiv"></div>
 </div>
 
+<div class="card">
+  <h2>🛡️ Datensicherung</h2>
+
+  <p class="small">
+    Sichere deine gespeicherten Angebote
+    und Angebotsnummern.
+  </p>
+
+  <button onclick="backupExportieren()">
+    Datensicherung erstellen
+  </button>
+
+  <button class="secondary"
+    onclick="document.getElementById('backupDatei').click()">
+    Datensicherung wiederherstellen
+  </button>
+
+  <input type="file"
+    id="backupDatei"
+    accept=".json,application/json"
+    onchange="backupImportieren(event)"
+    hidden>
+</div>
+
 </main>
 
 <footer>
