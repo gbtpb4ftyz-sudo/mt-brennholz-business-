@@ -1559,12 +1559,44 @@ function lagerAnzeigen() {
   const liste = el("lagerListe");
   liste.replaceChildren();
 
-  if (!lager.length) {
+  const uebersicht = lager.map(a => ({
+    ...a,
+    reserviert: 0
+  }));
+
+  archiv.filter(a =>
+    a.status === "Angenommen" &&
+    a.lagerGebucht === true
+  ).forEach(a => {
+    a.positionen.forEach(p => {
+      const daten = lagerPosition(p);
+      if (!daten) return;
+
+      let eintrag = uebersicht.find(x =>
+        x.holz === daten.holz &&
+        x.zustand === daten.zustand &&
+        x.gebinde === daten.gebinde
+      );
+
+      if (!eintrag) {
+        eintrag = {
+          ...daten,
+          menge: 0,
+          reserviert: 0
+        };
+        uebersicht.push(eintrag);
+      }
+
+      eintrag.reserviert += daten.menge;
+    });
+  });
+
+  if (!uebersicht.length) {
     liste.textContent = "Noch kein Lagerbestand erfasst.";
     return;
   }
 
-  lager.forEach(a => {
+  uebersicht.forEach(a => {
     const div = document.createElement("div");
     div.className = "item";
 
@@ -1574,11 +1606,37 @@ function lagerAnzeigen() {
     const info = document.createElement("p");
     info.textContent = a.zustand + " · " + a.gebinde;
 
-    const menge = document.createElement("strong");
-    menge.style.color = "#183c2b";
-    menge.textContent = format(a.menge) + " SRM";
+    const details = document.createElement("div");
 
-    div.append(titel, info, menge);
+    details.innerHTML = `
+      <div style="margin:10px 0;font-weight:bold;">
+        Gesamt: ${format(a.menge + a.reserviert)} SRM
+      </div>
+
+      <div style="display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:10px;">
+
+        <div style="background:#dcfce7;
+          color:#166534;
+          padding:12px;
+          border-radius:10px;">
+          Verfügbar
+          <h3>${format(a.menge)} SRM</h3>
+        </div>
+
+        <div style="background:#fef3c7;
+          color:#92400e;
+          padding:12px;
+          border-radius:10px;">
+          Reserviert
+          <h3>${format(a.reserviert)} SRM</h3>
+        </div>
+
+      </div>
+    `;
+
+    div.append(titel, info, details);
     liste.appendChild(div);
   });
 }
