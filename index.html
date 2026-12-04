@@ -522,7 +522,9 @@ function produktDaten() {
   if (gebinde === "lose") {
     return {
       name: holzname + " " + beschreibung + " (SRM)",
-      preis: preise[art][trocken]
+      preis: art === "laubholz" && trocken === "frisch"
+  ? (zahl("menge") >= 4 ? 82 : zahl("menge") >= 3 ? 85 : 88)
+  : preise[art][trocken]
     };
   }
 
