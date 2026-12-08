@@ -1386,18 +1386,19 @@ appSeiten.dashboard.innerHTML = `
 
 function lagerPosition(p) {
   const holzarten = {
-    laubholz: "Laubholz Mix",
-    pappel: "Pappel"
-  };
+  laubholz: "Laubholz Mix",
+  pappel: "Pappel",
+  birke: "Birke"
+};
 
-  const holz = holzarten[p.holzart];
+const holz = holzarten[p.holzart];
 
-  if (!holz) return null;
+if (!holz) return null;
 
-  const zustand =
-    p.holzart === "pappel" || p.zustand === "frisch"
-      ? "Frisch"
-      : "Luftgetrocknet";
+const zustand =
+  p.holzart === "pappel" || p.holzart === "birke" || p.zustand === "frisch"
+    ? "Frisch"
+    : "Luftgetrocknet";
 
   const gebinde =
     p.gebinde === "lose" ? "Lose" : "Bigpack";
