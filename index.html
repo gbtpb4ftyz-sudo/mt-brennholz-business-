@@ -511,10 +511,14 @@ function produktDaten() {
   }
 
   const holzname = art === "pappel"
-    ? "Pappel sortenrein"
+  ? "Pappel sortenrein"
+  : art === "birke"
+    ? "Birke sortenrein"
     : "Laubholz-Mix";
 
-  const trocken = art === "pappel" ? "frisch" : zustand;
+const trocken = (art === "pappel" || art === "birke")
+  ? "frisch"
+  : zustand;
 
   const beschreibung = trocken === "frisch"
     ? "frisch"
