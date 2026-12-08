@@ -545,20 +545,30 @@ function produktDaten() {
 
 function preisSetzen() {
   const art = el("holzart").value;
-  const holz = art === "laubholz" || art === "pappel";
-  const big = holz && el("gebinde").value !== "lose";
+const holz = art === "laubholz" || art === "pappel" || art === "birke";
 
-  el("holzoptionen").hidden = !holz;
-  el("groessenfeld").hidden = !big;
-  el("sonderfeld").hidden = art !== "individuell";
+const gebinde = el("gebinde");
 
-  el("beschaffenheit")
-    .querySelector('option[value="trocken"]')
-    .disabled = art === "pappel";
+gebinde.querySelector('option[value="bigpack"]').disabled = art === "birke";
+gebinde.querySelector('option[value="behalten"]').disabled = art === "birke";
 
-  if (art === "pappel") {
-    el("beschaffenheit").value = "frisch";
-  }
+if (art === "birke") {
+  gebinde.value = "lose";
+}
+
+const big = holz && gebinde.value !== "lose";
+
+el("holzoptionen").hidden = !holz;
+el("groessenfeld").hidden = !big;
+el("sonderfeld").hidden = art !== "individuell";
+
+el("beschaffenheit")
+  .querySelector('option[value="trocken"]')
+  .disabled = art === "pappel" || art === "birke";
+
+if (art === "pappel" || art === "birke") {
+  el("beschaffenheit").value = "frisch";
+}
 
   el("menge").min = big || art === "bigpackLeer" ? "1" : "0.1";
   el("menge").step = big || art === "bigpackLeer" ? "1" : "0.1";
