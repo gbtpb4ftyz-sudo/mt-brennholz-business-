@@ -1792,6 +1792,7 @@ function statistikDetails(daten) {
       let art = "Sonstiges Holz";
 
       if (/laubholz/i.test(name)) art = "Laubholz Mix";
+       else if (/nadelholz/i.test(name)) art = "Nadelholz Mix";
       else if (/pappel/i.test(name)) art = "Pappel";
     else if (/birke/i.test(name)) art = "Birke";   
       else if (/buche/i.test(name)) art = "Buche";
