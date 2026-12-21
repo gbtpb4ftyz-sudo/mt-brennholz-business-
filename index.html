@@ -556,30 +556,37 @@ const trocken = (art === "pappel" || art === "birke")
 
 function preisSetzen() {
   const art = el("holzart").value;
-const holz = art === "laubholz" || art === "pappel" || art === "birke";
+  const holz = ["laubholz", "pappel", "birke", "nadelholz"].includes(art);
 
-const gebinde = el("gebinde");
+  const gebinde = el("gebinde");
+  const nurLose = art === "birke" || art === "nadelholz";
 
-gebinde.querySelector('option[value="bigpack"]').disabled = art === "birke";
-gebinde.querySelector('option[value="behalten"]').disabled = art === "birke";
+  gebinde.querySelector('option[value="bigpack"]').disabled = nurLose;
+  gebinde.querySelector('option[value="behalten"]').disabled = nurLose;
 
-if (art === "birke") {
-  gebinde.value = "lose";
-}
+  if (nurLose) {
+    gebinde.value = "lose";
+  }
 
-const big = holz && gebinde.value !== "lose";
+  const big = holz && gebinde.value !== "lose";
 
-el("holzoptionen").hidden = !holz;
-el("groessenfeld").hidden = !big;
-el("sonderfeld").hidden = art !== "individuell";
+  el("holzoptionen").hidden = !holz;
+  el("groessenfeld").hidden = !big;
+  el("sonderfeld").hidden = art !== "individuell";
 
-el("beschaffenheit")
-  .querySelector('option[value="trocken"]')
-  .disabled = art === "pappel" || art === "birke";
+  el("beschaffenheit").querySelector('option[value="frisch"]').disabled =
+    art === "nadelholz";
 
-if (art === "pappel" || art === "birke") {
-  el("beschaffenheit").value = "frisch";
-}
+  el("beschaffenheit").querySelector('option[value="trocken"]').disabled =
+    art === "pappel" || art === "birke";
+
+  if (art === "pappel" || art === "birke") {
+    el("beschaffenheit").value = "frisch";
+  }
+
+  if (art === "nadelholz") {
+    el("beschaffenheit").value = "trocken";
+  }
 
   el("menge").min = big || art === "bigpackLeer" ? "1" : "0.1";
   el("menge").step = big || art === "bigpackLeer" ? "1" : "0.1";
