@@ -514,7 +514,7 @@ function produktDaten() {
 if (art === "nadelholz") {
   return {
     name: "Nadelholz-Mix luftgetrocknet (SRM)",
-    preis: preise.nadelholz.trocken
+    preis: zahl("menge") >= 3 ? 85.00 : 90.00
   };
 }
   const holzname = art === "pappel"
