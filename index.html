@@ -511,7 +511,12 @@ function produktDaten() {
   if (art === "individuell") {
     return {name: el("sondername").value.trim(), preis: 0};
   }
-
+if (art === "nadelholz") {
+  return {
+    name: "Nadelholz-Mix luftgetrocknet (SRM)",
+    preis: preise.nadelholz.trocken
+  };
+}
   const holzname = art === "pappel"
   ? "Pappel sortenrein"
   : art === "birke"
